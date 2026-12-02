@@ -1,0 +1,70 @@
+{
+ "aciklama": "Tek ifadelik motor duman testi. spec: CQL spesifikasyonuna göre beklenen sonuç; \"HATA\": çalışma zamanı hatası; \"belirsiz\": spesifikasyon tek bir sonuç belirlemiyor.",
+ "ifadeler": [
+  {
+   "id": "D1a",
+   "ifade": "5 in Interval[null as Integer, null as Integer]",
+   "spec": true
+  },
+  {
+   "id": "D1b",
+   "ifade": "start of Interval[null as Integer, null as Integer]",
+   "spec": -2147483648
+  },
+  {
+   "id": "D2a",
+   "ifade": "Interval[5, 3]",
+   "spec": "HATA"
+  },
+  {
+   "id": "D2b",
+   "ifade": "3 in Interval[5, 3]",
+   "spec": "HATA"
+  },
+  {
+   "id": "D3",
+   "ifade": "start of Interval[(null as Integer) + 0, (null as Integer) + 0]",
+   "spec": -2147483648
+  },
+  {
+   "id": "D4",
+   "ifade": "9 in Interval(null as Integer, 10)",
+   "spec": true
+  },
+  {
+   "id": "D5a",
+   "ifade": "7 properly included in Interval[6, 9]",
+   "spec": true
+  },
+  {
+   "id": "D5b",
+   "ifade": "Interval[6, 9] properly includes 7",
+   "spec": true
+  },
+  {
+   "id": "B1",
+   "ifade": "Count(({1, 1, 2}) N where N > 0)",
+   "spec": "belirsiz"
+  },
+  {
+   "id": "B2",
+   "ifade": "6 properly included in Interval[6, 9]",
+   "spec": false
+  },
+  {
+   "id": "T1",
+   "ifade": "(maximum Integer) + 1",
+   "spec": null
+  },
+  {
+   "id": "T2",
+   "ifade": "Round(-0.5)",
+   "spec": -1.0
+  },
+  {
+   "id": "K0",
+   "ifade": "1 + 1",
+   "spec": 2
+  }
+ ]
+}

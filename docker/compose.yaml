@@ -1,0 +1,38 @@
+# Diferansiyel motor ortamı: HAPI FHIR (Java CQL motoru, clinical-reasoning modülü) ve Blaze.
+# İki sunucu birlikte yaklaşık 8 GB bellek ister (her biri mem_limit 4g); küçük makinede tek sunucu koşulur.
+#
+# Sürümler sabit (pinned; etiketler Docker Hub'da 28 Kas 2026'da doğrulandı). Yükseltme bilinçli yapılır ve
+# kaydedilir. Yerel JS motorları (cqf-js 5.8.0, cql-execution 3.3.2) konteyner dışında koşar
+# (smt/cql2elm/).
+#
+# Ortak arayüz: sistem düzeyinde `$cql` işlemi (tek CQL ifadesi).
+# - Blaze: `$cql` 1.5.0'dan beri var, beta. ENABLE_OPERATION_CQL özelliğiyle açılır. Kaynak: Blaze belgeleri
+#   v1.14.0, "Operation $cql". Bu değişken yapılandırma sayfasında listelenmiyor; adı işlem sayfasındaki
+#   "Feature" satırından alındı ve ilk koşuda smoke.py ile doğrulanır. Blaze ELM uyum tablosuna göre özel
+#   include desteklenmez (yalnız FHIRHelpers), bu yüzden test ifadeleri kendi içinde kapalı olmalıdır.
+# - HAPI: CR modülü açılır (`hapi.fhir.cr.enabled`, varsayılanı false; ad starter'ın image/v9.0.0-1 etiketindeki
+#   application.yaml dosyasından doğrulandı). `$cql` / `Library/$evaluate` desteği CapabilityStatement'tan okunur (smoke.py).
+name: dpath-dt
+
+services:
+  hapi:
+    image: hapiproject/hapi:v9.0.0-1
+    ports: ["8080:8080"]
+    environment:
+      SPRING_APPLICATION_JSON: '{"hapi":{"fhir":{"fhir_version":"R4","cr":{"enabled":true}}}}'
+      JAVA_TOOL_OPTIONS: "-Xmx3g"
+    mem_limit: 4g
+
+  blaze:
+    image: samply/blaze:1.14.0
+    ports: ["8081:8080"]
+    environment:
+      BASE_URL: "http://localhost:8081"
+      ENABLE_OPERATION_CQL: "true"
+      JAVA_TOOL_OPTIONS: "-Xmx2g"
+    volumes:
+      - blaze-data:/app/data
+    mem_limit: 4g
+
+volumes:
+  blaze-data:

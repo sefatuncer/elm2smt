@@ -1,0 +1,15 @@
+{
+ "aciklama": "VeriFhir veri katmanının tanımlarını FHIR R4 kaynaklarına eşler (karşı örnek -> Bundle). 'alan': değerin yazıldığı FHIR öğesi; null değer kaynağın hiç üretilmemesi demektir. 'varlik': tanım bir varlık sorgusudur (exists); doğru -> bir kaynak, yanlış -> kaynak yok, null -> temsil edilemez.",
+ "veri_kutuphanesi": "VeriFhir",
+ "kod_sistemi": "http://example.org/elm2smt",
+ "hasta_id": "p1",
+ "tanimlar": {
+  "X": {"tip": "Integer", "kaynak": "Observation", "kod": "x", "alan": "valueInteger"},
+  "Y": {"tip": "Integer", "kaynak": "Observation", "kod": "y", "alan": "valueInteger"},
+  "R": {"tip": "Decimal", "kaynak": "Observation", "kod": "r", "alan": "valueQuantity"},
+  "B1": {"tip": "Boolean", "kaynak": "Observation", "kod": "b1", "alan": "valueBoolean"},
+  "B2": {"tip": "Boolean", "kaynak": "Condition", "kod": "b2", "varlik": true},
+  "T1": {"tip": "DateTime", "kaynak": "Procedure", "kod": "t1", "alan": "performedDateTime"},
+  "T2": {"tip": "DateTime", "kaynak": "Procedure", "kod": "t2", "alan": "performedDateTime"}
+ }
+}

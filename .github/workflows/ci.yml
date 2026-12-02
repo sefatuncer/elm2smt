@@ -1,0 +1,63 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sinama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: smt
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: smt/requirements.txt
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: smt/cql2elm/package-lock.json
+
+      - name: Bağımlılıklar
+        run: |
+          python -m pip install -r requirements.txt
+          npm ci --prefix cql2elm --no-audit --no-fund
+
+      - name: Diferansiyel çeviri doğrulaması (OpT0 ve hata semantiği OpT2, cqf-js, spec)
+        run: >-
+          python -I -X utf8 cevirici/ceviri_dogrulama.py --kutuphane OpT0 OpT2 --motor cqf-js --uyum spec
+          --json "$RUNNER_TEMP/opt0.json" --sifir-bekle
+
+      - name: Dize işlemleri (OpT4, cql-execution, hızlı kip; açıklanamayan uyuşmazlık sıfır olmalı)
+        run: python -I -X utf8 cevirici/ceviri_dogrulama_t4.py --motor cql-execution --carpim 60 --sifir-bekle
+
+      - name: Takvim çekirdeği (Python datetime ve CQL Ek H örneklerine karşı)
+        run: python -I -X utf8 cevirici/takvim_testi.py
+
+      - name: Tarih işlemleri (OpT5, cql-execution, hızlı kip; açıklanamayan uyuşmazlık sıfır olmalı)
+        run: python -I -X utf8 cevirici/ceviri_dogrulama_t5.py --motor cql-execution --carpim 30 --rastgele 50 --sifir-bekle
+
+      - name: Kanıt arayüzü gösterimi
+        run: python -I -X utf8 cevirici/ornek_kanit.py
+
+      - name: Karşı örnek -> FHIR Bundle (gidiş-dönüş ve uçtan uca yeniden oynatma)
+        run: python -I -X utf8 cevirici/fhir_bundle.py --vaka 100
+
+      - name: FHIR tip soyutlaması (OpFhir, cql-execution + cql-exec-fhir; uyuşmazlık sıfır olmalı)
+        run: python -I -X utf8 cevirici/fhir_dogrulama.py --rastgele 100 --sifir-bekle
+
+      - name: Yerel motorlarla duman testi
+        working-directory: .
+        run: python -I -X utf8 docker/smoke/smoke.py --yerel --cikti "$RUNNER_TEMP/smoke.json"

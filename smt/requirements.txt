@@ -1,0 +1,2 @@
+z3-solver==5.4.1.0
+hypothesis==6.170.23

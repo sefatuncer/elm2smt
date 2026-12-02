@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+smt/.onbellek/
+
+# Üretilen ELM ve koşu çıktıları depoya girmez
+smt/cevirici/testler/elm/
+smt/cevirici/testler/*.json
+docker/smoke/smoke_*.json
+docker/baslangic_imajlari.txt
+
+# Derlenmiş google/cql düzeneği (smt/gcql/README.md)
+smt/gcql/gcql_motor
+smt/gcql/gcql_motor.exe

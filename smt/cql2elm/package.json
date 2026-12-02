@@ -1,0 +1,11 @@
+{
+  "name": "cql2elm-local",
+  "private": true,
+  "type": "module",
+  "description": "CQL -> ELM ceviri sarmalayicisi (yerel arac)",
+  "dependencies": {
+    "@cqframework/cql": "5.8.0",
+    "cql-exec-fhir": "2.2.0",
+    "cql-execution": "3.3.2"
+  }
+}
