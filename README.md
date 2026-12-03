@@ -45,6 +45,7 @@ Identifiers, code comments and console output are in Turkish. This README docume
 | `smt/cevirici/fhir_model.py` | FHIR 4.0.1 ModelInfo reader: fields merged along inheritance, System types of primitive classes, subtype tests |
 | `smt/cevirici/fhir_dogrulama.py` | Differential validation of the FHIR type abstraction (`OpFhir`): free-variable assignment to FHIR R4 Bundle to cql-execution with cql-exec-fhir |
 | `smt/cevirici/fhir_mutant.py` | Harness sensitivity: injects a deliberate fault into the translator (`M1`–`M5`: choice types, conversion to a choice type, overload resolution, constant-branch pruning) and runs `fhir_dogrulama.py` |
+| `smt/cevirici/cekirdek_mutant.py` | Harness sensitivity for the core translation: injects one of 15 faults (`M1`–`M15`: Kleene logic, list membership, interval bounds and errors, messages, `singleton from`, string operations, calendar arithmetic, date range errors), runs the library that exercises the rule on two engines with all patterns active and compares with a run without the fault; `ozetle` reclassifies existing outputs and lists definition-level differences for runs without unexplained mismatches |
 | `smt/cevirici/siniflandir_t23.py` | Sorts `OpT3` mismatches into named engine–specification divergence patterns |
 | `smt/cevirici/cql_tests_uyum.py` | Conformance with `cql-tests` (1.5.3 and 2.0 targets) |
 | `smt/cevirici/mutasyon.py` | Mutation analysis: mutant generation, equivalent-mutant removal, test baselines, property proofs and table equivalence |
@@ -57,6 +58,7 @@ Identifiers, code comments and console output are in Turkish. This README docume
 | `smt/gcql/main.go`, `go.mod`, `go.sum` | google/cql adapter: the same request/response format as `cql_arac.mjs degerlendir`; value sets through an in-memory FHIR provider; per-definition retry on error |
 | `smt/blaze/blaze_motor.py` | Blaze adapter (`ceviri_dogrulama.py --motor blaze`; base URL `BLAZE_URL`). The `$cql` operation takes a single expression and no custom includes, so each (definition, case) pair is expanded into a self-contained expression. Input mode `BLAZE_GIRDI`: `sabit` (inputs as literals; the compile-time constant-folding path) or `opak` (each input behind a condition the compiler cannot fold; the run-time path). Valueless `return` parameters are read with `ToString` |
 | `deneyler/yol_a/uc_motor_kahin.py` | Oracle versus engine majority vote on the same vectors: cqf-js, cql-execution, google/cql (with `--blaze`, also Blaze). Each divergent (case, definition) pair is classified as majority right, majority wrong, no majority or common error |
+| `deneyler/yol_a/a30_beta.py` | Majority vote with cql-execution 4.0.0-beta.1 in place of the stable release (`uc_motor_kahin.py` unchanged; Uncertainty results are read as null, as the oracle approximates them) |
 | `deneyler/yol_a/a30_ozet.py` | Summary of multi-seed majority-vote results (minimum–maximum rates, signatures of majority-wrong and common-error pairs) |
 | `deneyler/yol_a/a30_gecis.py` | Definition-level transitions of the majority verdict when a fourth engine is added |
 | `deneyler/yol_a/js_desen_t012.py` | Value-level pattern attribution of `OpT0`–`OpT2` mismatches in the JS engines |
@@ -134,6 +136,13 @@ BLAZE_GIRDI=opak .venv/bin/python -I -X utf8 ../deneyler/yol_a/uc_motor_kahin.py
 .venv/bin/python -I -X utf8 ../deneyler/yol_a/js_desen_t012.py --motor cql-execution --json RESULT.json
 .venv/bin/python -I -X utf8 ../deneyler/yol_a/gcql_desen.py --json RESULT.json
 .venv/bin/python -I -X utf8 ../deneyler/yol_a/blaze_desen.py --blaze http://localhost:8081/fhir --girdi opak --json RESULT.json
+
+# Majority vote with the beta of cql-execution (first: npm install cql-execution@4.0.0-beta.1 in an empty directory BETA)
+.venv/bin/python -I -X utf8 ../deneyler/yol_a/a30_beta.py BETA/node_modules/cql-execution --kutuphane OpT1 --tohum 7 --json RESULT.json
+
+# Fault injection into the core translation (15 faults, two engines), then reclassification
+.venv/bin/python -I -X utf8 cevirici/cekirdek_mutant.py hepsi --cikti OUTDIR --tohum 31
+.venv/bin/python -I -X utf8 cevirici/cekirdek_mutant.py ozetle --cikti OUTDIR
 
 # Visibility in the official suite (run cevirici/cql_tests_uyum.py first)
 .venv/bin/python -I -X utf8 ../deneyler/yol_a/gorunurluk.py
