@@ -1,4 +1,4 @@
-"""Motor ayrışmalarının (D1–D16) resmi cql-tests takımında görünürlüğü.
+"""Motor ayrışmalarının (D1–D20) resmi cql-tests takımında görünürlüğü.
 
 Soru: Resmi uyum takımı, SMT modeliyle bulunan ayrışmaları zaten açığa çıkarıyor mu?
 Bir ayrışma "görünür" sayılır: etkilenen motor, o ayrışmanın nedeni olan en az bir resmi testte kalıyorsa.
@@ -38,6 +38,16 @@ AYRISMALAR = [
     # D16 (1 Ara 2026; decimal_temsil.py): 3.3.2'de Decimal IEEE 754 double. İlgili: iki Decimal literalli aritmetik
     # ya da Decimal listesinde Sum/Avg. Kalan testlerin hiçbirinde motor değeri kayan nokta artığı taşımıyor.
     ("D16", "cqljs", r"\d\.\d+\s*[-+*/]\s*-?\d+\.\d|\b(Sum|Avg)\s*\(\s*\{\s*-?\d+\.\d", []),
+    # D17–D20 (5 Ara 2026; girdi kaynağı deneyi, girdi_ablasyonu.py). D17: cqf-js beş Integer taşma testinin beşinde
+    # sarıyor (cql-execution 3.3.2'nin Abs ve Negate taşmaları ayrı bir davranış, katalogda değil). D18: takımdaki büyük Decimal
+    # testleri yalnız aralık dışı literali sınıyor; aralık içi işlenenlerle taşan işlem yok. D19: süre ve fark testlerinin
+    # hepsi Integer aralığında. D20: tırnak kaçışlı testlerin hiçbirinin değerinde ters eğik çizgi + tırnak yok.
+    ("D17", "cqf", r"(maximum|minimum) Integer",
+     ["AddIntegerOverflow", "SubtractIntegerOverflow", "MultiplyIntegerOverflow", "AbsMinIntegerOverflow",
+      "NegateMinIntegerOverflow"]),
+    ("D18", "cqf", r"(maximum|minimum) Decimal|\d{15,}\.\d", []),
+    ("D19", "cqf", r"(milliseconds|seconds|minutes) between|difference in (milliseconds|seconds|minutes)", []),
+    ("D20", "cqljs", r"\\['\"]", []),
 ]
 
 

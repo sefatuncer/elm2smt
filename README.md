@@ -66,6 +66,10 @@ Identifiers, code comments and console output are in Turkish. This README docume
 | `deneyler/yol_a/blaze_desen.py` | Pattern classification for Blaze on `OpT0`–`OpT5` (`--girdi sabit\|opak`; `--kutuphane` for a subset) |
 | `deneyler/yol_a/decimal_temsil.py` | `OpT0b`: Decimal representation (binary floating point) library and its patterns |
 | `deneyler/yol_a/girdi_ablasyonu_t5.py` | Input-source ablation on `OpT5`: boundary candidates, solver models, random around candidates, pure random |
+| `deneyler/yol_a/girdi_ablasyonu.py` | Input-source ablation on `OpT0`–`OpT4` with each library's own sources, plus pure random inputs in a realistic range and over the full range of each type; every input is labelled with its source (`--pilot`: only the patterns of the main runs) |
+| `deneyler/yol_a/aralik_desen.py` | Value-level patterns for the full-range inputs of the ablation (Integer and Decimal overflow, durations beyond the Integer range, binary Decimals, backslash before a quote in string literals) |
+| `deneyler/yol_a/girdi_ablasyonu_ozet.py`, `girdi_ablasyonu_tablo.py` | Minimum–maximum over seeds of the pairs found by each source, as JSON or as a LaTeX table |
+| `deneyler/yol_a/klinik_senaryo.py`, `klinik_oynat.mjs` | End-to-end scenarios: outputs of published WHO HIV and CDC libraries on synthetic FHIR records in cql-execution, as released and with a listener that stops at an `Error` message |
 | `deneyler/yol_a/gcql_cqltests.py`, `blaze_cqltests.py` | Runs `cql-tests` on google/cql and Blaze |
 | `deneyler/yol_a/gorunurluk.py` | Visibility of engine divergences in the official suite (input: the output of `cql_tests_uyum.py`; run that first) |
 | `deneyler/yol_a/takim_kaymasi.py`, `blaze_kopya.py` | Compares the `cql-tests` copies that engines run in their CI with the current suite |
@@ -146,9 +150,16 @@ BLAZE_GIRDI=opak .venv/bin/python -I -X utf8 ../deneyler/yol_a/uc_motor_kahin.py
 
 # Visibility in the official suite (run cevirici/cql_tests_uyum.py first)
 .venv/bin/python -I -X utf8 ../deneyler/yol_a/gorunurluk.py
+
+# Input-source ablation on the other libraries (one seed per call; seeds 5 and 11-14 in the article, 41 as a control)
+.venv/bin/python -I -X utf8 ../deneyler/yol_a/girdi_ablasyonu.py --kutuphane OpT0 OpT0b OpT1 OpT2 OpT3 OpT4 --tohum 5 --dizin OUTDIR
+.venv/bin/python -I -X utf8 ../deneyler/yol_a/girdi_ablasyonu_ozet.py OUTDIR --json SUMMARY.json
+
+# End-to-end scenarios on published libraries (optional --beta BETA/node_modules/cql-execution adds the beta)
+.venv/bin/python -I -X utf8 ../deneyler/yol_a/klinik_senaryo.py --pkg PKGDIR --json RESULT.json
 ```
 
-Scripts that work on published libraries (`maruziyet.py`, `d10_who_esik.py`, `d15_gosterim.py`, `gcql_derlem.py`) expect the FHIR packages (`fhir.cdc.opioid-cds-r4`, `smart.who.int.immunizations`, `smart.who.int.hiv`) in the directory given with `--pkg`. The packages are not in this repository; download them from their publishers' package servers.
+Scripts that work on published libraries (`maruziyet.py`, `d10_who_esik.py`, `d15_gosterim.py`, `gcql_derlem.py`, `klinik_senaryo.py`) expect the FHIR packages (`fhir.cdc.opioid-cds-r4`, `smart.who.int.immunizations`, `smart.who.int.hiv`) in the directory given with `--pkg`. The packages are not in this repository; download them from their publishers' package servers.
 
 ## Smoke test (Docker)
 
